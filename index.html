@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>장애 보고서</title>
+<link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f8f9fc;--surface:#fff;--border:#e2e8f0;--text:#1a2035;--text2:#5a6480;--text3:#9aa0b4;--accent:#ef4444;--green:#10b981;--red:#ef4444;--yellow:#f59e0b;--orange:#f97316;--blue:#2563eb}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Pretendard',sans-serif;background:var(--bg);color:var(--text);padding:32px;min-height:100vh}
+.report-wrap{max-width:900px;margin:0 auto}
+.report-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:32px;padding-bottom:24px;border-bottom:2px solid #fee2e2}
+.report-logo{display:flex;align-items:center;gap:12px}
+.report-logo-icon{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#ef4444,#f97316);display:flex;align-items:center;justify-content:center;font-size:22px}
+.report-company{font-size:20px;font-weight:800;color:var(--text)}
+.report-title{font-size:28px;font-weight:800;color:var(--red);margin-bottom:4px}
+.report-period{font-size:12px;color:var(--text3);font-family:'DM Mono',monospace}
+
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}
+.stat-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px;position:relative;overflow:hidden}
+.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.stat-card.red::before{background:linear-gradient(90deg,#ef4444,#f97316)}
+.stat-card.green::before{background:linear-gradient(90deg,#10b981,#06b6d4)}
+.stat-card.yellow::before{background:linear-gradient(90deg,#f59e0b,#f97316)}
+.stat-card.blue::before{background:linear-gradient(90deg,#2563eb,#7c3aed)}
+.stat-label{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;letter-spacing:1px;margin-bottom:8px}
+.stat-value{font-size:32px;font-weight:800;margin-bottom:4px}
+.stat-card.red .stat-value{color:#ef4444}
+.stat-card.green .stat-value{color:#10b981}
+.stat-card.yellow .stat-value{color:#f59e0b}
+.stat-card.blue .stat-value{color:#2563eb}
+.stat-sub{font-size:11px;color:var(--text3)}
+
+.section{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:24px;margin-bottom:20px}
+.section-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:16px;display:flex;align-items:center;gap:8px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+
+.incident-card{border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:14px}
+.incident-header{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--border);cursor:pointer;transition:.2s}
+.incident-header:hover{background:#f8fafc}
+.incident-sev{font-size:10px;padding:3px 10px;border-radius:20px;font-weight:700;font-family:'DM Mono',monospace;flex-shrink:0}
+.sev-critical{background:#fee2e2;color:#dc2626;border:1px solid #fca5a5}
+.sev-high{background:#fef3c7;color:#d97706;border:1px solid #fcd34d}
+.sev-medium{background:#dbeafe;color:#2563eb;border:1px solid #93c5fd}
+.sev-low{background:#d1fae5;color:#059669;border:1px solid #6ee7b7}
+.incident-code{font-family:'DM Mono',monospace;font-size:12px;color:var(--red);font-weight:600;flex-shrink:0}
+.incident-name{font-size:14px;font-weight:600;flex:1}
+.incident-status{font-size:10px;padding:3px 10px;border-radius:20px;font-family:'DM Mono',monospace;font-weight:600;flex-shrink:0}
+.status-resolved{background:#d1fae5;color:#059669}
+.status-monitoring{background:#fef3c7;color:#d97706}
+.status-open{background:#fee2e2;color:#dc2626}
+.incident-body{padding:16px;background:#fafafa}
+.incident-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+.incident-info{font-size:12px}
+.incident-info-label{color:var(--text3);font-family:'DM Mono',monospace;margin-bottom:3px;font-size:10px;letter-spacing:1px}
+.incident-info-value{color:var(--text);font-weight:600}
+
+.timeline{position:relative;padding-left:20px}
+.timeline::before{content:'';position:absolute;left:6px;top:0;bottom:0;width:1px;background:var(--border)}
+.timeline-item{position:relative;margin-bottom:12px;padding-left:16px}
+.timeline-item::before{content:'';position:absolute;left:-14px;top:5px;width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.timeline-item.green::before{background:var(--green)}
+.timeline-item.yellow::before{background:var(--yellow)}
+.timeline-time{font-family:'DM Mono',monospace;font-size:10px;color:var(--text3);margin-bottom:2px}
+.timeline-text{font-size:12px;color:var(--text2)}
+
+.table{width:100%;border-collapse:collapse}
+.table th{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;letter-spacing:1px;padding:8px 12px;text-align:left;border-bottom:1px solid var(--border);background:#f8fafc}
+.table td{padding:12px;font-size:13px;border-bottom:1px solid var(--border)}
+.table tr:last-child td{border-bottom:none}
+.badge{font-size:10px;padding:3px 10px;border-radius:20px;font-weight:600;font-family:'DM Mono',monospace}
+.badge.green{background:#d1fae5;color:#059669}
+.badge.yellow{background:#fef3c7;color:#d97706}
+.badge.red{background:#fee2e2;color:#dc2626}
+
+.report-footer{display:flex;align-items:center;justify-content:space-between;margin-top:32px;padding-top:20px;border-top:1px solid var(--border);font-size:11px;color:var(--text3);font-family:'DM Mono',monospace}
+</style>
+</head>
+<body>
+<div class="report-wrap">
+
+<!-- 헤더 -->
+<div class="report-header">
+  <div class="report-logo">
+    <div class="report-logo-icon">🚨</div>
+    <div>
+      <div class="report-company">UTOPIA</div>
+      <div style="font-size:11px;color:var(--text3);font-family:'DM Mono',monospace">AI EyeFlow Incident Report</div>
+    </div>
+  </div>
+  <div style="text-align:right">
+    <div class="report-title">🚨 장애 보고서</div>
+    <div class="report-period" id="reportPeriod"></div>
+    <div class="report-period" style="margin-top:4px">자동 생성 · AI EyeFlow</div>
+  </div>
+</div>
+
+<!-- 핵심 지표 -->
+<div class="stats-grid">
+  <div class="stat-card red">
+    <div class="stat-label">총 장애</div>
+    <div class="stat-value">23건</div>
+    <div class="stat-sub">이번달 누적</div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-label">자동 해결</div>
+    <div class="stat-value">20건</div>
+    <div class="stat-sub">해결률 87%</div>
+  </div>
+  <div class="stat-card yellow">
+    <div class="stat-label">평균 해결</div>
+    <div class="stat-value">4.2분</div>
+    <div class="stat-sub">기존 대비 94% 단축</div>
+  </div>
+  <div class="stat-card blue">
+    <div class="stat-label">미해결</div>
+    <div class="stat-value">3건</div>
+    <div class="stat-sub">처리 중</div>
+  </div>
+</div>
+
+<!-- 장애 목록 -->
+<div class="section">
+  <div class="section-title">🔴 장애 상세 목록</div>
+
+  <!-- 장애 1 -->
+  <div class="incident-card">
+    <div class="incident-header" onclick="toggleIncident('inc1')">
+      <span class="incident-sev sev-critical">CRITICAL</span>
+      <span class="incident-code">ERR-500</span>
+      <span class="incident-name">NullPointerException — UserService.java:87</span>
+      <span class="incident-status status-resolved">✅ 해결</span>
+      <span style="color:var(--text3);font-size:12px;margin-left:8px">▼</span>
+    </div>
+    <div id="inc1" class="incident-body">
+      <div class="incident-grid">
+        <div class="incident-info"><div class="incident-info-label">발생 시간</div><div class="incident-info-value">14:04:11</div></div>
+        <div class="incident-info"><div class="incident-info-label">해결 시간</div><div class="incident-info-value">14:06:25 (2분 14초)</div></div>
+        <div class="incident-info"><div class="incident-info-label">영향 URL</div><div class="incident-info-value">/api/user/profile</div></div>
+        <div class="incident-info"><div class="incident-info-label">발생 파일</div><div class="incident-info-value">UserService.java:87</div></div>
+        <div class="incident-info"><div class="incident-info-label">해결 방법</div><div class="incident-info-value">AI 자동 수정 + PR</div></div>
+        <div class="incident-info"><div class="incident-info-label">PR 번호</div><div class="incident-info-value">#247</div></div>
+      </div>
+      <div style="margin-bottom:10px;font-size:12px;font-weight:600;color:var(--text2)">📋 처리 타임라인</div>
+      <div class="timeline">
+        <div class="timeline-item"><div class="timeline-time">14:04:11</div><div class="timeline-text">NullPointerException 감지 — UserService.java:87</div></div>
+        <div class="timeline-item yellow"><div class="timeline-time">14:04:12</div><div class="timeline-text">AI 원인 분석 시작 — null 체크 누락 확인</div></div>
+        <div class="timeline-item yellow"><div class="timeline-time">14:05:30</div><div class="timeline-text">수정 코드 생성 — orElseThrow() 패턴 적용</div></div>
+        <div class="timeline-item green"><div class="timeline-time">14:06:00</div><div class="timeline-text">자동 PR 생성 완료 — eyeflow/fix-a3f7b2 (#247)</div></div>
+        <div class="timeline-item green"><div class="timeline-time">14:06:25</div><div class="timeline-text">✅ 장애 해결 완료 — 개발자 투입 0명</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 장애 2 -->
+  <div class="incident-card">
+    <div class="incident-header" onclick="toggleIncident('inc2')">
+      <span class="incident-sev sev-high">HIGH</span>
+      <span class="incident-code">ERR-503</span>
+      <span class="incident-name">TimeoutException — PaymentService.java:203</span>
+      <span class="incident-status status-resolved">✅ 해결</span>
+      <span style="color:var(--text3);font-size:12px;margin-left:8px">▼</span>
+    </div>
+    <div id="inc2" class="incident-body" style="display:none">
+      <div class="incident-grid">
+        <div class="incident-info"><div class="incident-info-label">발생 시간</div><div class="incident-info-value">14:05:01</div></div>
+        <div class="incident-info"><div class="incident-info-label">해결 시간</div><div class="incident-info-value">14:08:43 (3분 42초)</div></div>
+        <div class="incident-info"><div class="incident-info-label">영향 URL</div><div class="incident-info-value">/api/payment/process</div></div>
+        <div class="incident-info"><div class="incident-info-label">발생 파일</div><div class="incident-info-value">PaymentService.java:203</div></div>
+        <div class="incident-info"><div class="incident-info-label">해결 방법</div><div class="incident-info-value">AI 자동 수정 + PR</div></div>
+        <div class="incident-info"><div class="incident-info-label">PR 번호</div><div class="incident-info-value">#248</div></div>
+      </div>
+      <div class="timeline">
+        <div class="timeline-item"><div class="timeline-time">14:05:01</div><div class="timeline-text">TimeoutException 감지 — 외부 API 응답 지연</div></div>
+        <div class="timeline-item yellow"><div class="timeline-time">14:06:00</div><div class="timeline-text">AI 분석 — 타임아웃 설정값 부족 확인</div></div>
+        <div class="timeline-item green"><div class="timeline-time">14:08:00</div><div class="timeline-text">자동 PR 생성 — timeout 30초로 조정</div></div>
+        <div class="timeline-item green"><div class="timeline-time">14:08:43</div><div class="timeline-text">✅ 장애 해결 완료</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 장애 3 -->
+  <div class="incident-card">
+    <div class="incident-header" onclick="toggleIncident('inc3')">
+      <span class="incident-sev sev-medium">MEDIUM</span>
+      <span class="incident-code">WARN-429</span>
+      <span class="incident-name">Rate Limit 초과 — ExternalApiClient.java</span>
+      <span class="incident-status status-monitoring">⚠️ 모니터링</span>
+      <span style="color:var(--text3);font-size:12px;margin-left:8px">▼</span>
+    </div>
+    <div id="inc3" class="incident-body" style="display:none">
+      <div class="incident-grid">
+        <div class="incident-info"><div class="incident-info-label">발생 시간</div><div class="incident-info-value">14:06:30</div></div>
+        <div class="incident-info"><div class="incident-info-label">현재 상태</div><div class="incident-info-value">모니터링 중</div></div>
+        <div class="incident-info"><div class="incident-info-label">영향 서비스</div><div class="incident-info-value">외부 API 연동</div></div>
+      </div>
+      <div class="timeline">
+        <div class="timeline-item"><div class="timeline-time">14:06:30</div><div class="timeline-text">Rate Limit 초과 감지 — 분당 1,000건 초과</div></div>
+        <div class="timeline-item yellow"><div class="timeline-time">14:07:00</div><div class="timeline-text">AI 분석 — 요청 큐잉 처리 권장</div></div>
+        <div class="timeline-item"><div class="timeline-time">진행중</div><div class="timeline-text">모니터링 중 — 담당자 확인 필요</div></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- 자동 PR 생성 현황 -->
+<div class="section">
+  <div class="section-title">📝 자동 PR 생성 현황</div>
+  <table class="table">
+    <thead>
+      <tr><th>PR 번호</th><th>브랜치</th><th>오류 유형</th><th>생성 시간</th><th>상태</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>#247</td><td style="font-family:'DM Mono',monospace;font-size:11px">eyeflow/fix-a3f7b2</td><td>NullPointerException</td><td>14:06:00</td><td><span class="badge green">Merged</span></td></tr>
+      <tr><td>#248</td><td style="font-family:'DM Mono',monospace;font-size:11px">eyeflow/fix-b8c4d1</td><td>TimeoutException</td><td>14:08:00</td><td><span class="badge green">Merged</span></td></tr>
+      <tr><td>#249</td><td style="font-family:'DM Mono',monospace;font-size:11px">eyeflow/fix-c2e5f9</td><td>ConnectionRefused</td><td>15:22:00</td><td><span class="badge yellow">Review</span></td></tr>
+      <tr><td>#250</td><td style="font-family:'DM Mono',monospace;font-size:11px">eyeflow/fix-d7a1g3</td><td>OutOfMemoryError</td><td>16:44:00</td><td><span class="badge yellow">Review</span></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- 푸터 -->
+<div class="report-footer">
+  <div>UTOPIA · AI EyeFlow · 장애 보고서</div>
+  <div id="footerDate"></div>
+  <div>© 2025 UTOPIA. All rights reserved.</div>
+</div>
+
+</div>
+<script>
+var now=new Date();
+var months=['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+document.getElementById("reportPeriod").textContent=now.getFullYear()+"년 "+months[now.getMonth()]+" 장애 현황";
+document.getElementById("footerDate").textContent="생성일시: "+now.toLocaleString();
+
+function toggleIncident(id){
+  var el=document.getElementById(id);
+  el.style.display=el.style.display==="none"?"block":"none";
+}
+</script>
+</body>
+</html>
